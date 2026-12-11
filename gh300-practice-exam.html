@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GH-300 practice exam (33 questions)</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#16202e;--mute:#5b6778;--line:#d5dbe4;--acc:#1f4fd8;--ok:#0f7a43;--okb:#e2f5ea;--bad:#b3261e;--badb:#fbe7e5}
+@media(prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#18202b;--ink:#e8edf4;--mute:#9aa7b8;--line:#2d3947;--acc:#7da2ff;--ok:#5fd596;--okb:#12301f;--bad:#ff8a80;--badb:#3a1814}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 14px 80px}
+h1{font-size:1.5rem;margin:8px 0 4px}
+.sub{color:var(--mute);margin:0 0 16px}
+.bar{position:sticky;top:0;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;z-index:2;font-size:.9rem;color:var(--mute)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+.meta{font-size:.82rem;color:var(--mute);margin-bottom:6px}
+.meta b{color:var(--acc);font-weight:600}
+.q h2{font-size:1.02rem;margin:0 0 10px;font-weight:600}
+label{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer}
+label:focus-within{outline:2px solid var(--acc)}
+label.ok{background:var(--okb);border-color:var(--ok)}
+label.bad{background:var(--badb);border-color:var(--bad)}
+label.miss{border-style:dashed;border-color:var(--ok)}
+input{margin-top:4px}
+button{font:inherit;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--acc);color:#fff}
+button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+button:disabled{opacity:.5;cursor:default}
+.fb{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:.93rem}
+.fb.ok{background:var(--okb);color:var(--ok)}.fb.bad{background:var(--badb);color:var(--bad)}
+.fb p{margin:4px 0 0;color:var(--ink)}
+.res{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+.res h2{margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+</style></head><body><main>
+<h1>GH-300 practice exam</h1>
+<p class="sub">33 questions covering all six domains of the August 2026 skills outline. Pick your answers, use Check answer for instant feedback, or Submit exam to score everything. Multi-select questions need every correct option and no extras.</p>
+<div class="bar"><span id="prog">Answered 0 / 33</span><span id="dom"></span></div>
+<div id="res"></div>
+<div id="qs"></div>
+<div class="row"><button id="sub">Submit exam</button><button class="ghost" id="rst">Reset</button></div>
+</main>
+<script>
+const D={R:"Responsible AI",F:"Copilot features",D:"Data and architecture",P:"Prompt engineering",X:"Productivity",V:"Privacy and safeguards"};
+const Q=[
+{d:"R",q:"Copilot generates a path-sanitizing function and its tests pass. What is the best step before merging?",o:["Merge, since passing tests prove it is secure","Ask Copilot to confirm it is secure","Review it, add adversarial tests, and run security scanning","Turn on the public code filter"],a:[2],e:"Output needs independent validation. The model cannot certify itself, and the public code filter is about matches, not security."},
+{d:"R",q:"An AI feature hides posts, but users cannot learn why and nobody owns appeals. Which principles are most directly missing?",o:["Fairness and Inclusiveness","Transparency and Accountability","Privacy and Security, and Reliability","Inclusiveness and Fairness"],a:[1],e:"Unexplained decisions are a transparency gap; no owner for outcomes is an accountability gap."},
+{d:"R",q:"Which TWO practices best reduce bias risk in an AI-assisted tool?",o:["Review training data for representativeness","Test with balanced demographic samples and monitor by user segment","Grow the dataset and do nothing else","Remove human review to avoid subjectivity"],a:[0,1],e:"Fairness work combines data review, balanced testing and segment monitoring. Size alone does not fix bias, and humans stay in the loop."},
+{d:"R",q:"Chat cites a library method that does not exist. What is the best response?",o:["Accept it; models cite only real APIs","Verify in official docs or by compiling, and give the prompt relevant context","Repeat the prompt until the answer changes","Turn off the public code filter"],a:[1],e:"Hallucinations are plausible but wrong output. Validate it and ground the prompt with real context."},
+{d:"R",q:"Which TWO are genuine limitations of LLM-based assistants like Copilot?",o:["May reproduce outdated or insecure patterns from training data","May produce plausible but incorrect output","Every suggestion is guaranteed to compile","They verify statistical significance automatically"],a:[0,1],e:"Suggestions reflect training patterns and can be wrong. Nothing guarantees compilation or statistical validity."},
+{d:"R",q:"Who is responsible for code from an accepted Copilot suggestion?",o:["Copilot is accountable for defects","The developer remains responsible for review and testing","Accepted suggestions skip code review","GitHub takes over if the filter is on"],a:[1],e:"Copilot assists; the developer and team stay accountable for what ships."},
+{d:"F",q:"In a Copilot CLI session started in /repo/app, Copilot must also edit /repo/shared without restarting or changing the working directory. What do you run?",o:["/add-dir /repo/shared","/cwd /repo/shared","Relaunch with copilot --add-dir /repo/shared","/login /repo/shared"],a:[0],e:"/add-dir extends the allowed list mid-session. /cwd would change the working directory, and relaunching ends the session."},
+{d:"F",q:"Which command reopens the most recently closed Copilot CLI session without showing a picker?",o:["copilot --resume","copilot --continue","/add-dir","/login"],a:[1],e:"--continue resumes the latest session; --resume lets you choose from saved sessions."},
+{d:"F",q:"Which TWO statements about Copilot CLI are correct?",o:["Install with npm install -g @github/copilot (Node.js 22 or later)","If not signed in, you are prompted to use /login","Install with apt install copilot-cli","It requires the retired gh-copilot extension"],a:[0,1],e:"The npm package and /login flow are documented. The gh-copilot extension was retired and replaced by Copilot CLI."},
+{d:"F",q:"You want Copilot to pick files, run terminal tests, read failures and iterate while you approve tool use. Which capability fits?",o:["Ask mode","Inline chat on a selection","Agent mode","Inline completions"],a:[2],e:"Agent mode plans, edits across files, runs tools and loops on results, with permission prompts."},
+{d:"F",q:"Agents must look up tickets in an internal tracker with an HTTP API. What is the current recommended approach?",o:["Publish a Copilot Extension built as a GitHub App","Fine-tune the Copilot base model on tickets","Configure an MCP server that exposes the tracker as tools","Add the tracker domain to a content exclusion"],a:[2],e:"MCP servers expose external systems as tools. Copilot Extensions as GitHub Apps were deprecated in favor of MCP."},
+{d:"F",q:"An org owner must block public code matches for everyone and keep Copilot away from /secrets in two repos. Which setup does both?",o:["Set Suggestions matching public code to Blocked in org Copilot policies, and add content exclusions for /secrets","Add /secrets to .gitignore and ask members to enable the filter","Create a copilot.policy file in .github","Disable Chat org-wide and turn off audit logging"],a:[0],e:"Policies live in org Copilot settings; content exclusions are path rules set by repo admins or org owners. .gitignore does not control Copilot."},
+{d:"F",q:"Which source shows who changed Copilot policies last week and when a seat was removed?",o:["Usage metrics","The organization audit log","The seat assignments endpoint","Chat history"],a:[1],e:"Audit logs record admin events with actor and time. Metrics show usage and the seat list shows current state only."},
+{d:"F",q:"Which TWO tasks can the Copilot Business REST API perform?",o:["List seat assignments for an organization","Add or remove users or teams for Copilot seats","Read the text of every accepted suggestion","Change a user's IDE theme"],a:[0,1],e:"The API manages seats and subscription membership. It does not expose suggestion contents."},
+{d:"F",q:"A developer wants Chat grounded in curated repo files, a spec and a transcript, shareable with teammates. Which feature?",o:["Copilot Spaces","Content exclusions","Knowledge bases","The usage metrics API"],a:[0],e:"Spaces bundle code and free text as shared context. Knowledge bases were retired in favor of Spaces."},
+{d:"F",q:"How can a team steer Copilot code review toward its own standards?",o:["Add custom instructions files to the repository","Edit .gitignore","Stream audit logs to a SIEM","Switch Chat to Ask mode"],a:[0],e:"Instruction files supply team conventions that Copilot applies, including during review."},
+{d:"D",q:"Which sequence reflects an inline suggestion's lifecycle?",o:["Model generates, then context is collected, then shown","Context collected, model fine-tunes on open files, generates, shown","Context collected, post-processing, then model generates","Context collected and prompt built, proxy filtering, model generates, post-processing checks, suggestion shown"],a:[3],e:"Filtering of the input happens before the model; checks on the output (such as public code matching) happen after."},
+{d:"D",q:"A Copilot Business company uses IDE Chat and Copilot CLI. Which statement is accurate?",o:["IDE prompts are not retained, prompts outside the IDE can be kept 28 days, and Business data is not used for training","Both are kept 90 days and used for training","Everything is kept indefinitely and visible in the audit log","Nothing is retained, including engagement data"],a:[0],e:"Retention depends on access path. Engagement data is kept longer, and Business or Enterprise data is contractually excluded from training."},
+{d:"D",q:"Which TWO happen BEFORE the model generates a suggestion?",o:["Editor context is gathered and the prompt is built","The prompt passes proxy filtering","Output is matched against public code","The suggestion is displayed"],a:[0,1],e:"Public code matching is post-processing, and display is last."},
+{d:"D",q:"Which interaction data is excluded from model training by contract?",o:["Copilot Business and Enterprise data","Only Free plan data","No plan's data","Only CLI data"],a:[0],e:"Business and Enterprise are contractually excluded. Individual plans (Free, Pro, Pro+) can be used unless the user opts out."},
+{d:"P",q:"Chat names unit tests inconsistently despite 'use our naming convention'. Which change helps most?",o:["Repeat the instruction in capitals","Ask for a longer answer","Include two or three example test names showing the convention","Switch to completions only"],a:[2],e:"Few-shot prompting: examples anchor format better than an abstract (zero-shot) instruction."},
+{d:"P",q:"Which mapping is right: always-on logging conventions, and an on-demand 'release notes' prompt?",o:["Both as prompt files","Conventions as a prompt file, release notes as instructions","Both as content exclusions","Conventions as repository custom instructions, release notes as a prompt file"],a:[3],e:"Repository instructions are included automatically; prompt files are reusable prompts you invoke deliberately."},
+{d:"P",q:"Which TWO habits improve prompt quality?",o:["State the goal, language and constraints","Provide relevant files or examples as context","Use vague one-word requests","Paste unrelated chat history"],a:[0,1],e:"Clear intent plus relevant context produces better results. Noise and vagueness hurt."},
+{d:"P",q:"In a long chat thread, answers keep drifting to an unrelated earlier topic. Best fix?",o:["Start a new chat so old history leaves the model input","Increase the font size","Disable agent mode","Add a content exclusion"],a:[0],e:"Chat history is part of the input, so a new chat gives a clean context."},
+{d:"X",q:"Copilot's generated tests for undocumented legacy code all pass, with expectations inferred from current behavior. Best practice?",o:["Check expectations against business rules, add edge cases, and treat mismatches as possible existing bugs","Accept them; passing proves correctness","Refactor first to make testing easier","Regenerate until some fail, then stop"],a:[0],e:"Tests derived from current behavior can lock in existing bugs. Verify against intended behavior."},
+{d:"X",q:"Which TWO are appropriate productivity uses of Copilot?",o:["Generate unit tests and edge cases, then review the assertions","Explain unfamiliar legacy code and propose refactors","Skip code review for generated code","Paste production secrets into prompts for context"],a:[0,1],e:"Use it to accelerate, then review. Never skip review or expose secrets."},
+{d:"X",q:"What is the safest way to modernize a legacy module with Copilot?",o:["Ask for explanations first, refactor in small steps, and test each step","Rewrite everything in one prompt and merge","Disable tests during the refactor","Let an agent merge to main unattended"],a:[0],e:"Small, tested steps keep changes reviewable and reversible."},
+{d:"X",q:"Which is a suitable security use of Copilot?",o:["Suggest improvements, then validate with scanning tools and review","Replace code scanning entirely","Guarantee no vulnerabilities remain","Rotate leaked secrets automatically"],a:[0],e:"Copilot suggests; it does not replace scanners or guarantee security."},
+{d:"V",q:"A content exclusion for /config/** was added 5 minutes ago, yet a developer with the IDE open still gets suggestions there. Most likely cause and fix?",o:["Exclusions work only on Enterprise","Exclusions apply only on github.com","Open IDEs can take up to about 30 minutes to apply changes; reload the exclusion settings","The path must be added to .gitignore"],a:[2],e:"Exclusions apply to Business and Enterprise in IDEs, with a propagation delay until settings reload."},
+{d:"V",q:"Which setting is needed to stay eligible for GitHub's IP indemnification on Copilot Business?",o:["A content exclusion on every repository","Copilot Chat disabled","Audit log streaming","Suggestions matching public code set to Blocked"],a:[3],e:"The commitment depends on the duplication detection safeguard being enabled."},
+{d:"V",q:"Which TWO roles can configure content exclusions for Copilot?",o:["Repository administrators (for their repos)","Organization owners","Free-plan users for their own account","Any contributor via .gitignore"],a:[0,1],e:"Repo admins and org owners (and enterprise owners) manage exclusions; .gitignore is unrelated."},
+{d:"V",q:"With Suggestions matching public code set to Allowed, what happens on a match where supported?",o:["Copilot shows match details with links to the matching repositories","It silently deletes the suggestion","It inserts a license header automatically","It disables the IDE"],a:[0],e:"Allow mode lets you inspect matches and review their source and license yourself."},
+{d:"V",q:"Suggestions stop appearing in only some files for a Business seat. What is a likely cause?",o:["A content exclusion covers those files","Copilot works only in .txt files","The audit log is full","The metrics API is rate limited"],a:[0],e:"Excluded files get no completions, and the status bar icon shows a diagonal line."}
+];
+const $=s=>document.querySelector(s),L="ABCDEFGH";
+const checked=new Set(),sel=n=>[...document.querySelectorAll(`[name=q${n}]:checked`)].map(i=>+i.value);
+const same=(x,y)=>x.length==y.length&&x.every(v=>y.includes(v));
+function build(){
+ $("#qs").innerHTML=Q.map((x,n)=>{const m=x.a.length>1;return `<section class="q" id="s${n}"><div class="meta">Question ${n+1} of ${Q.length} · <b>${D[x.d]}</b> · ${m?"Choose "+(x.a.length==2?"two":x.a.length):"Choose one"}</div><h2>${x.q}</h2>${x.o.map((t,i)=>`<label><input type="${m?"checkbox":"radio"}" name="q${n}" value="${i}"><span><b>${L[i]}.</b> ${t}</span></label>`).join("")}<button class="ghost" data-n="${n}">Check answer</button><div class="fb" hidden></div></section>`}).join("");
+ document.querySelectorAll(".q button").forEach(b=>b.onclick=()=>check(+b.dataset.n));
+ document.querySelectorAll("input").forEach(i=>i.onchange=prog);
+}
+function prog(){const a=Q.filter((_,n)=>sel(n).length).length;$("#prog").textContent=`Answered ${a} / ${Q.length}`}
+function check(n){
+ const x=Q[n],s=sel(n),sec=$("#s"+n),ok=same(s,x.a),fb=sec.querySelector(".fb");
+ sec.querySelectorAll("label").forEach((l,i)=>{const pick=s.includes(i),right=x.a.includes(i);l.classList.remove("ok","bad","miss");if(pick&&right)l.classList.add("ok");else if(pick)l.classList.add("bad");else if(right)l.classList.add("miss")});
+ sec.querySelectorAll("input").forEach(i=>i.disabled=true);sec.querySelector("button").disabled=true;
+ fb.hidden=false;fb.className="fb "+(ok?"ok":"bad");
+ fb.innerHTML=`<b>${s.length?(ok?"Correct.":"Incorrect."):"Not answered."}</b> Correct answer: ${x.a.map(i=>L[i]).join(", ")}<p>${x.e}</p>`;
+ checked.add(n);return ok;
+}
+$("#sub").onclick=()=>{
+ const left=Q.filter((_,n)=>!sel(n).length&&!checked.has(n)).length;
+ if(left&&!confirm(left+" question(s) unanswered. Submit anyway?"))return;
+ const st={};let score=0;
+ Q.forEach((x,n)=>{const s=sel(n),ok=same(s,x.a);if(!checked.has(n))check(n);const t=st[x.d]||(st[x.d]=[0,0]);t[1]++;if(ok){t[0]++;score++}});
+ const pct=Math.round(score/Q.length*100);
+ $("#res").innerHTML=`<div class="res"><h2>Score: ${score} / ${Q.length} (${pct}%)</h2><p>${pct>=70?"Above the 70% mark. Review the misses below.":"Below 70%. Review the explanations and retry weak domains."} The real exam pass mark is a scaled 700, so treat this as a guide only.</p><table><tr><th>Domain</th><th>Correct</th></tr>${Object.keys(st).map(k=>`<tr><td>${D[k]}</td><td>${st[k][0]} / ${st[k][1]}</td></tr>`).join("")}</table></div>`;
+ scrollTo({top:0,behavior:"smooth"});
+};
+$("#rst").onclick=()=>{checked.clear();$("#res").innerHTML="";build();prog();scrollTo(0,0)};
+build();
+</script></body></html>
